@@ -178,3 +178,7 @@ terraform apply tfplan
 ## 公開前の確認
 
 `git status` で、`*.tfvars`、state、plan、`evidence/` の中身が含まれていないことを確認する。CORSは読み取り元のページを制限するだけで、アクセス制御ではない。アクセス元はCloud Armorとingressで制限している。
+
+## ライセンス
+
+[MIT License](LICENSE)
