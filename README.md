@@ -9,6 +9,16 @@
 
 **状態:** ローカルのアプリと画面、Terraformの `validate`、モックテスト、TC01〜TC12はすべて合格（2027-01-01）。検証環境の削除は未実施。
 
+## 結果
+
+![3つの試験の実測タイムライン。クライアントの中断後や504の後も、Functionの処理は続いた](docs/images/timeout-timeline.svg)
+
+- **T1 クライアント**: 30秒で中断しても、サーバは最後まで処理し、Cloud Runのログには200が残る。
+- **T2 ロードバランサ**: `timeoutSec: 30` と表示されるが、Serverless NEGには適用されず、50秒の処理も成功する。
+- **T3 Function**: 60秒で504になるが、その後も処理は続く。ブラウザには504ではなく「通信エラー」と見える。
+
+ブラウザ、curl、各ログでの見え方の違いは `docs/visual-summary.html` にまとめた（ダウンロードしてブラウザで開く）。
+
 | 文書 | 内容 |
 |---|---|
 | [構成図](GCP_timeout_lab_architecture.html) / [依頼書](GCP_timeout_lab_request.md) | 構成と要件 |

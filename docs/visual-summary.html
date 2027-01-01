@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タイムアウト検証の結果｜GCP Timeout Lab</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f5f6, #111315);
+  --surface: light-dark(#fff, #191919);
+  --ink: light-dark(#191919, #efefef);
+  --sub: light-dark(#5c5c5c, #a6a6a6);
+  --line: light-dark(#dcdcdc, #383838);
+  --flag: light-dark(#fff3d6, #3b2f12);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.75 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 40px 20px 64px; }
+h1 { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.35; }
+h2 { margin: 48px 0 8px; font-size: 1.3rem; }
+p, ol { max-width: 46em; }
+.sub { color: var(--sub); font-size: .9rem; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.scroll img { display: block; width: 100%; min-width: 820px; height: auto; }
+table { width: 100%; min-width: 1040px; border-collapse: collapse; font-size: .9rem; line-height: 1.55; }
+th, td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+tr:last-child > * { border-bottom: 0; }
+thead th { color: var(--sub); font-weight: 600; white-space: nowrap; }
+tbody th { width: 17em; }
+td b { display: block; font-variant-numeric: tabular-nums; }
+code { font-size: .85em; overflow-wrap: anywhere; }
+.flag { background: var(--flag); }
+.flag span { display: block; margin-top: 6px; font-weight: 600; }
+li { margin: 6px 0; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+<h1>タイムアウトになっても、処理は終わっているとは限らない</h1>
+<p>ブラウザ、ロードバランサ、Cloud Functionsの3か所で、タイムアウトがどう起きるかを実測した結果です。</p>
+
+<h2>どこで切れ、どこが動き続けたか</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="タイムライン図"><img src="images/timeout-timeline.svg" width="1010" height="654" alt="3つの試験のタイムライン。TC07はクライアントが30.0秒で中断し、Functionは40.0秒まで処理。TC05は50秒の処理が200で完了。TC06は60秒で504になり、Functionは70.0秒まで処理。"></div>
+<p class="sub">2027-01-01にcurlで各1回測定した値です。開始時刻は0秒にそろえています（層ごとの実際のずれは0.3秒未満）。</p>
+
+<h2>同じ出来事が、見る場所でどう違って見えるか</h2>
+<p>1か所だけを見ると誤解するのは、⚠の2か所です。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="見え方の比較表">
+<table>
+<thead><tr><th scope="col">実際に起きたこと</th><th scope="col">ブラウザ</th><th scope="col">curl</th><th scope="col">LBのログ</th><th scope="col">Cloud Runのログ</th><th scope="col">アプリのログ</th></tr></thead>
+<tbody>
+<tr><th scope="row">T1　クライアントが30秒で中断<br><span class="sub">40秒の処理（TC07、TC09）</span></th>
+<td><b>中断</b>30.0秒</td><td><b>exit 28</b>30.0秒</td><td><b>ステータスなし</b><code>client_disconnected_before_any_response</code></td><td class="flag"><b>200</b>40.0秒<span>⚠ 成功に見える</span></td><td><b>完了</b>40.0秒</td></tr>
+<tr><th scope="row">T2　LBは30秒で切らない<br><span class="sub">50秒の処理（TC05）</span></th>
+<td><span class="sub">curlのみで試験</span></td><td><b>200</b>50.1秒</td><td><b>200</b><code>response_sent_by_backend</code></td><td><b>200</b>50.0秒</td><td><b>完了</b>50.0秒</td></tr>
+<tr><th scope="row">T3　Functionが60秒で打ち切り<br><span class="sub">70秒の処理（TC06、TC08）</span></th>
+<td class="flag"><b>通信エラー</b>60.2秒<span>⚠ 504だと分からない</span></td><td><b>504</b>60.1秒</td><td><b>504</b><code>response_sent_by_backend</code></td><td><b>504</b>60.0秒</td><td><b>完了</b>70.0秒</td></tr>
+</tbody>
+</table>
+</div>
+<p class="sub">ブラウザで504が見えないのは、Cloud Runが返す504にCORSヘッダがなく、ブラウザが応答を遮断するためです。</p>
+
+<h2>障害調査での見分け方</h2>
+<ol>
+<li><strong>LBのログの <code>statusDetails</code> を見る。</strong><code>client_disconnected_before_any_response</code> なら、応答の前にクライアントとの接続が切れている。</li>
+<li><strong>Cloud Runのログのステータスと処理時間を見る。</strong>504で、時間がFunctionの上限とほぼ同じなら、Function側のタイムアウト。</li>
+<li><strong>アプリの完了ログを見る。</strong>エラーになったリクエストでも、処理は完了していることがある。更新系のAPIを再実行すると、二重に処理されるおそれがある。</li>
+</ol>
+
+<h2>この結果の範囲</h2>
+<p>Classic Application Load Balancer、Serverless NEG、Cloud Functions第2世代（Python 3.13、タイムアウト60秒）での結果です。ほかの言語や構成では、打ち切り後の動作が異なる可能性があります。ロードバランサの60分の上限は測定していません。全試験の値は <a href="https://github.com/akai-tsuki/gcp-timeout-lab/blob/main/docs/test-results.md">test-results.md</a> にあります。</p>
+</main>
+</body>
+</html>

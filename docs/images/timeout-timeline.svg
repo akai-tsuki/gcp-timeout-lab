@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 654" width="1010" height="654" role="img" aria-labelledby="t d">
+<title id="t">タイムアウト検証の実測タイムライン</title>
+<desc id="d">TC07ではクライアントが30.0秒で中断した後もFunctionが40.0秒まで処理した。TC05では50秒の処理が30秒で切断されず200で完了した。TC06ではFunctionの上限により60秒で504になった後、処理が70.0秒まで続いた。</desc>
+<style>
+svg{--bg:#fff;--ink:#191919;--sub:#666;--grid:#e4e4e4;--wait:#257de0;--after:#f47230;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",sans-serif}
+@media (prefers-color-scheme:dark){svg{--bg:#191919;--ink:#efefef;--sub:#9c9c9c;--grid:#333;--wait:#338ced;--after:#e76624}}
+text{fill:var(--ink);font-size:14px}.title{font-size:21px;font-weight:600}.h{font-size:16px;font-weight:600}.s,.t{fill:var(--sub);font-size:13px}.v{font-variant-numeric:tabular-nums;font-weight:600}
+.wait{fill:var(--wait)}.after{fill:var(--after)}.grid{stroke:var(--grid)}.ref{stroke:var(--sub);stroke-width:1.5;stroke-dasharray:6 4}
+</style>
+<rect width="1010" height="654" rx="8" fill="var(--bg)"/>
+<text class="title" x="24" y="40">応答が終わっても、サーバの処理は続いていた</text>
+<rect class="wait" x="24" y="60" width="14" height="14" rx="3"/><text x="46" y="72">応答が返るか、中断するまで</text>
+<rect class="after" x="262" y="60" width="14" height="14" rx="3"/><text x="284" y="72">応答や中断の後も続いた処理</text>
+<text class="s" x="986" y="72" text-anchor="end">横軸はリクエスト開始からの秒数</text>
+<text class="h" x="24" y="128">T1　クライアント：30秒で中断しても、サーバは最後まで処理する</text><text class="s" x="986" y="128" text-anchor="end">TC07・40秒かかる処理</text>
+<path class="grid" d="M170.0 162V250"/><text class="t" x="170.0" y="267" text-anchor="middle">0秒</text>
+<path class="grid" d="M245.0 162V250"/><text class="t" x="245.0" y="267" text-anchor="middle">10</text>
+<path class="grid" d="M320.0 162V250"/><text class="t" x="320.0" y="267" text-anchor="middle">20</text>
+<path class="grid" d="M395.0 162V250"/><text class="t" x="395.0" y="267" text-anchor="middle">30</text>
+<path class="grid" d="M470.0 162V250"/><text class="t" x="470.0" y="267" text-anchor="middle">40</text>
+<path class="grid" d="M545.0 162V250"/><text class="t" x="545.0" y="267" text-anchor="middle">50</text>
+<path class="grid" d="M620.0 162V250"/><text class="t" x="620.0" y="267" text-anchor="middle">60</text>
+<path class="grid" d="M695.0 162V250"/><text class="t" x="695.0" y="267" text-anchor="middle">70秒</text>
+<text class="l" x="156" y="182" text-anchor="end">クライアント</text>
+<path class="wait" d="M170.0 168H391.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H170.0z"/>
+<text class="v" x="782" y="182" text-anchor="end">30.0秒</text><text class="l" x="796" y="182">中断（curl exit 28）</text>
+<text class="l" x="156" y="210" text-anchor="end">ロードバランサ</text>
+<path class="wait" d="M170.0 196H389.5a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H170.0z"/>
+<text class="v" x="782" y="210" text-anchor="end">29.8秒</text><text class="l" x="796" y="210">クライアントの切断を記録</text>
+<text class="l" x="156" y="238" text-anchor="end">Function</text>
+<path class="wait" d="M170.0 224H394.0v18H170.0z"/>
+<path class="after" d="M396.0 224H466.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H396.0z"/>
+<text class="v" x="782" y="238" text-anchor="end">40.0秒</text><text class="l" x="796" y="238">200で完了</text>
+<path class="ref" d="M395.0 158V250"/><text class="t" x="395.0" y="153" text-anchor="middle">クライアントの上限 30秒</text>
+<text class="h" x="24" y="312">T2　ロードバランサ：30秒を超えても切断されない</text><text class="s" x="986" y="312" text-anchor="end">TC05・50秒かかる処理</text>
+<path class="grid" d="M170.0 346V434"/><text class="t" x="170.0" y="451" text-anchor="middle">0秒</text>
+<path class="grid" d="M245.0 346V434"/><text class="t" x="245.0" y="451" text-anchor="middle">10</text>
+<path class="grid" d="M320.0 346V434"/><text class="t" x="320.0" y="451" text-anchor="middle">20</text>
+<path class="grid" d="M395.0 346V434"/><text class="t" x="395.0" y="451" text-anchor="middle">30</text>
+<path class="grid" d="M470.0 346V434"/><text class="t" x="470.0" y="451" text-anchor="middle">40</text>
+<path class="grid" d="M545.0 346V434"/><text class="t" x="545.0" y="451" text-anchor="middle">50</text>
+<path class="grid" d="M620.0 346V434"/><text class="t" x="620.0" y="451" text-anchor="middle">60</text>
+<path class="grid" d="M695.0 346V434"/><text class="t" x="695.0" y="451" text-anchor="middle">70秒</text>
+<text class="l" x="156" y="366" text-anchor="end">クライアント</text>
+<path class="wait" d="M170.0 352H541.8a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H170.0z"/>
+<text class="v" x="782" y="366" text-anchor="end">50.1秒</text><text class="l" x="796" y="366">200を受信</text>
+<text class="l" x="156" y="394" text-anchor="end">ロードバランサ</text>
+<path class="wait" d="M170.0 380H541.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H170.0z"/>
+<text class="v" x="782" y="394" text-anchor="end">50.0秒</text><text class="l" x="796" y="394">200</text>
+<text class="l" x="156" y="422" text-anchor="end">Function</text>
+<path class="wait" d="M170.0 408H541.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H170.0z"/>
+<text class="v" x="782" y="422" text-anchor="end">50.0秒</text><text class="l" x="796" y="422">200で完了</text>
+<path class="ref" d="M395.0 342V434"/><text class="t" x="395.0" y="337" text-anchor="middle">設定に表示される値 30秒</text>
+<text class="h" x="24" y="496">T3　Function：60秒で504になっても、処理は続く</text><text class="s" x="986" y="496" text-anchor="end">TC06・70秒かかる処理</text>
+<path class="grid" d="M170.0 530V618"/><text class="t" x="170.0" y="635" text-anchor="middle">0秒</text>
+<path class="grid" d="M245.0 530V618"/><text class="t" x="245.0" y="635" text-anchor="middle">10</text>
+<path class="grid" d="M320.0 530V618"/><text class="t" x="320.0" y="635" text-anchor="middle">20</text>
+<path class="grid" d="M395.0 530V618"/><text class="t" x="395.0" y="635" text-anchor="middle">30</text>
+<path class="grid" d="M470.0 530V618"/><text class="t" x="470.0" y="635" text-anchor="middle">40</text>
+<path class="grid" d="M545.0 530V618"/><text class="t" x="545.0" y="635" text-anchor="middle">50</text>
+<path class="grid" d="M620.0 530V618"/><text class="t" x="620.0" y="635" text-anchor="middle">60</text>
+<path class="grid" d="M695.0 530V618"/><text class="t" x="695.0" y="635" text-anchor="middle">70秒</text>
+<text class="l" x="156" y="550" text-anchor="end">クライアント</text>
+<path class="wait" d="M170.0 536H616.8a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H170.0z"/>
+<text class="v" x="782" y="550" text-anchor="end">60.1秒</text><text class="l" x="796" y="550">504を受信</text>
+<text class="l" x="156" y="578" text-anchor="end">ロードバランサ</text>
+<path class="wait" d="M170.0 564H616.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H170.0z"/>
+<text class="v" x="782" y="578" text-anchor="end">60.0秒</text><text class="l" x="796" y="578">504（Functionの応答を中継）</text>
+<text class="l" x="156" y="606" text-anchor="end">Function</text>
+<path class="wait" d="M170.0 592H619.0v18H170.0z"/>
+<path class="after" d="M621.0 592H691.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H621.0z"/>
+<text class="v" x="782" y="606" text-anchor="end">70.0秒</text><text class="l" x="796" y="606">504の後に処理が完了</text>
+<path class="ref" d="M620.0 526V618"/><text class="t" x="620.0" y="521" text-anchor="middle">Functionの上限 60秒</text>
+</svg>
