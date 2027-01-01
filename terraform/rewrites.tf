@@ -23,8 +23,9 @@ resource "google_cloudfunctions2_function" "rewrites" {
     timeout_seconds                  = 120 # Longer than the 60 s limit of Hosting
     min_instance_count               = 0
     max_instance_count               = 1
-    max_instance_request_concurrency = 1
+    max_instance_request_concurrency = 10 # Room for the requests that Hosting resends
     available_memory                 = "256M"
+    available_cpu                    = "1"         # Required when concurrency is above 1
     ingress_settings                 = "ALLOW_ALL" # Hosting rewrites fail with 403 otherwise
     service_account_email            = google_service_account.runtime.email
 
