@@ -1,5 +1,6 @@
 """HTTP function that waits for a requested time, used to observe timeouts."""
 
+import hmac
 import json
 import os
 import re
@@ -51,6 +52,13 @@ def parse_params(args):
     return test_id, float(raw_delay)
 
 
+def is_authorized(request):
+    """Check X-Lab-Token, but only where REQUIRED_TOKEN is configured."""
+    required = os.environ.get("REQUIRED_TOKEN", "")
+    given = request.headers.get("X-Lab-Token", "")
+    return not required or hmac.compare_digest(given.encode(), required.encode())
+
+
 def response_headers(request):
     """CORS controls which pages may read responses. It is not access control."""
     headers = {
@@ -83,6 +91,9 @@ def timeout_test(request):
     if request.method != "GET":
         headers["Allow"] = "GET, OPTIONS"
         return error(405, "method not allowed", headers)
+    if not is_authorized(request):
+        write_log("WARNING", "request_rejected", reason="unauthorized")
+        return error(401, "unauthorized", headers)
 
     try:
         test_id, delay = parse_params(request.args)

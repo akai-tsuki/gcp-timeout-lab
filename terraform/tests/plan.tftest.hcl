@@ -106,3 +106,42 @@ run "rejects_wildcard_origin" {
   }
   expect_failures = [var.hosting_origin]
 }
+
+run "rewrites_are_off_by_default" {
+  command = plan
+
+  assert {
+    condition     = length(google_cloudfunctions2_function.rewrites) == 0 && length(google_cloud_run_v2_service_iam_member.rewrites_public) == 0
+    error_message = "The public second function must not exist by default."
+  }
+}
+
+run "rewrites_enabled" {
+  command = plan
+  variables {
+    enable_hosting_rewrites = true
+    rewrites_token          = "0123456789abcdef0123456789abcdef"
+  }
+
+  assert {
+    condition = (
+      google_cloudfunctions2_function.rewrites[0].service_config[0].timeout_seconds == 120 &&
+      google_cloudfunctions2_function.rewrites[0].service_config[0].max_instance_count == 1 &&
+      google_cloudfunctions2_function.rewrites[0].service_config[0].ingress_settings == "ALLOW_ALL" &&
+      nonsensitive(google_cloudfunctions2_function.rewrites[0].service_config[0].environment_variables["REQUIRED_TOKEN"]) == "0123456789abcdef0123456789abcdef"
+    )
+    error_message = "The second function differs from the plan, or has no token."
+  }
+  assert {
+    condition     = google_cloudfunctions2_function.api.service_config[0].ingress_settings == "ALLOW_INTERNAL_AND_GCLB" && google_cloudfunctions2_function.api.service_config[0].timeout_seconds == 60
+    error_message = "The first function must stay restricted."
+  }
+}
+
+run "rewrites_need_a_token" {
+  command = plan
+  variables {
+    enable_hosting_rewrites = true
+  }
+  expect_failures = [var.rewrites_token]
+}

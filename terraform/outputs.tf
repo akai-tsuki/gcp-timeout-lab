@@ -22,3 +22,8 @@ output "certificate_name" {
   description = "Managed certificate; wait until it is ACTIVE."
   value       = google_compute_managed_ssl_certificate.api.name
 }
+
+output "rewrites_function_uri" {
+  description = "Direct URI of the second function, used for R04."
+  value       = one(google_cloudfunctions2_function.rewrites[*].service_config[0].uri)
+}

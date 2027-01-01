@@ -17,7 +17,7 @@
 | [タイムアウトの判定方法](docs/timeout-detection.md) | Functionの処理が長いときの見分け方とログの検索条件 |
 | [タイムアウト値の設定場所](docs/timeout-settings.md) | クライアント、LB、Cloud Runの上限がどこで決まるか |
 | [結果の図](docs/images/timeout-timeline.svg) / [図と比較表](docs/visual-summary.html) | 実測のタイムライン。比較表はHTMLなので、ダウンロードしてブラウザで開く |
-| [rewritesありの構成案](docs/hosting-rewrites-plan.md) | Hosting経由でCloud Runを呼ぶ場合の検証計画（未実施） |
+| [rewritesありの構成案](docs/hosting-rewrites-plan.md) | Hosting経由でCloud Runを呼ぶ場合の検証計画（ローカル確認まで完了、クラウドは未実施） |
 | [ローカル検証](docs/local-validation.md) / [参照先](docs/references.md) | 実施結果と根拠 |
 
 ## ローカルで動かす

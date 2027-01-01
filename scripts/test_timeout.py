@@ -72,7 +72,7 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
-def run_case(case, url, out_dir, curl, origin=None):
+def run_case(case, url, out_dir, curl, origin=None, token=None):
     test_id = f"{case.id}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:8]}"
     body_file, header_file = out_dir / f"{test_id}.body", out_dir / f"{test_id}.headers"
     command = [
@@ -84,10 +84,14 @@ def run_case(case, url, out_dir, curl, origin=None):
     ]  # fmt: skip
     if origin:
         command += ["--header", f"Origin: {origin}"]
+    if token:
+        command += ["--header", "@-"]
     command.append(f"{url}?{urlencode({'delay': f'{case.delay:g}', 'id': test_id})}")
 
     started_at = now()
-    done = subprocess.run(command, capture_output=True, text=True, check=False)
+    # The token goes through stdin: arguments are visible in the process list.
+    secret = f"X-Lab-Token: {token}\n" if token else ""
+    done = subprocess.run(command, input=secret, capture_output=True, text=True, check=False)
     finished_at = now()
     try:
         status, total, connect, tls, first_byte = done.stdout.split()

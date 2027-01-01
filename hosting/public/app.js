@@ -35,8 +35,11 @@ function readInput() {
     }
     return value;
   };
+  const token = $("token").value.trim();
+  if (!/^[\x21-\x7e]*$/.test(token)) throw new Error("トークンは半角英数字と記号で指定してください。");
   return {
     url,
+    token,
     delay: readNumber("delay", 0, 120, "サーバ待機時間"),
     limit: readNumber("limit", 1, 180, "クライアント待機上限"),
     testCase: $("test-case").value || "MANUAL",
@@ -49,7 +52,8 @@ function newTestId(testCase) {
   return `${testCase}-${stamp}Z-${random}`;
 }
 
-async function runTest({ url, delay, limit, testCase }, controller) {
+async function runTest({ url, token, delay, limit, testCase }, controller) {
+  // The token is deliberately not recorded.
   const record = {
     test_id: newTestId(testCase),
     test_case: testCase,
@@ -72,9 +76,11 @@ async function runTest({ url, delay, limit, testCase }, controller) {
   // The limit covers headers and body, like curl --max-time.
   const timer = setTimeout(() => controller.abort("client_timeout"), limit * 1000);
   try {
-    // No custom headers: this stays a CORS "simple request" without preflight.
+    // Without a token there are no custom headers, so this stays a CORS "simple
+    // request" without preflight. The token is for the same-origin rewrites path.
     const response = await fetch(target, {
       signal: controller.signal, mode: "cors", credentials: "omit", cache: "no-store", redirect: "error",
+      headers: token ? { "X-Lab-Token": token } : {},
     });
     record.http_status = response.status;
     const text = await response.text();

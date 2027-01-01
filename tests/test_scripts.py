@@ -6,6 +6,7 @@ import urllib.request
 import local_api
 import package_source
 import pytest
+import test_rewrites
 import test_timeout as runner
 from conftest import ROOT
 
@@ -91,3 +92,41 @@ def test_hosting_is_static_only(servers):
 def test_package_is_reproducible(tmp_path):
     first = package_source.build(tmp_path / "a.zip").read_bytes()
     assert first == package_source.build(tmp_path / "b.zip").read_bytes()
+
+
+def test_rewrites_config_only_adds_the_rewrite():
+    plain, rewrites = (
+        json.loads((ROOT / "hosting" / name).read_text(encoding="utf-8"))["hosting"]
+        for name in ("firebase.json", "firebase.rewrites.json")
+    )
+    assert rewrites["public"] == plain["public"] and rewrites["headers"][:1] == plain["headers"]
+    assert [r["source"] for r in rewrites["rewrites"]] == ["/timeout-test"]
+
+
+def test_token_and_local_rewrite(tmp_path, monkeypatch):
+    monkeypatch.setenv("REQUIRED_TOKEN", "right-token")
+    api, web = local_api.make_servers(0, 0, rewrites=True)
+    for server in (api, web):
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{web.server_port}/timeout-test"
+    curl = shutil.which("curl")
+    assert runner.run_case(case("ok"), url, tmp_path, curl)["http_status"] == 401
+    allowed = runner.run_case(case("ok"), url, tmp_path, curl, token="right-token")
+    assert allowed["http_status"] == 200 and allowed["response"]["id"] == allowed["test_id"]
+    assert "right-token" not in json.dumps(allowed)
+    api.shutdown()
+    web.shutdown()
+
+
+@pytest.mark.parametrize(
+    ("case_id", "status", "outcome", "seconds", "verdict"),
+    [
+        ("R02", 401, None, 0.2, "PASS"), ("R02", 200, None, 0.2, "FAIL"), ("R04", 200, None, 70.1, "PASS"),
+        ("R04", 504, None, 60.1, "FAIL"), ("R05", 504, None, 60.1, "PASS"), ("R05", 200, None, 70.1, "FAIL"),
+        ("R06", 504, "http_error", 60.1, "PASS"), ("R06", None, "network_error", 60.1, "FAIL"),
+        ("R07", None, "client_timeout", 30.0, "PASS"),
+    ],
+)  # fmt: skip
+def test_rewrites_judgement(case_id, status, outcome, seconds, verdict):
+    row = {"http_status": status, "outcome": outcome, "seconds": seconds, "id_matches": True}
+    assert test_rewrites.judge(case_id, row, False) == verdict

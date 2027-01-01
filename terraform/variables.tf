@@ -49,3 +49,21 @@ variable "hosting_origin" {
     error_message = "hosting_origin must be https://HOST without a trailing slash or path."
   }
 }
+
+variable "enable_hosting_rewrites" {
+  description = "Create the second function, reached through Firebase Hosting rewrites. Enable only while testing."
+  type        = bool
+  default     = false
+}
+
+variable "rewrites_token" {
+  description = "Token that the second function requires in X-Lab-Token. It is stored in the Terraform state."
+  type        = string
+  default     = null
+  sensitive   = true
+
+  validation {
+    condition     = !var.enable_hosting_rewrites || can(regex("^[A-Za-z0-9_-]{32,128}$", var.rewrites_token))
+    error_message = "rewrites_token must be 32-128 characters of A-Z a-z 0-9 _ - when enable_hosting_rewrites is true."
+  }
+}

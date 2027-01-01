@@ -25,6 +25,9 @@
           <option value="TC09" data-delay="40" data-limit="30">TC09 ブラウザ中断</option>
           <option value="TC10" data-delay="0" data-limit="90">TC10 許可外IP</option>
           <option value="TC12" data-delay="0" data-limit="90">TC12 ホスト分離</option>
+          <option value="R01" data-delay="0" data-limit="90">R01 rewrites疎通</option>
+          <option value="R06" data-delay="70" data-limit="90">R06 Hostingタイムアウト</option>
+          <option value="R07" data-delay="40" data-limit="30">R07 rewritesブラウザ中断</option>
         </select>
       </label>
       <label>サーバ待機時間（0〜120秒）
@@ -32,6 +35,9 @@
       </label>
       <label>クライアント待機上限（1〜180秒）
         <input id="limit" type="number" min="1" max="180" step="1" value="90" required>
+      </label>
+      <label>トークン（必要な場合のみ）
+        <input id="token" type="password" autocomplete="off" spellcheck="false">
       </label>
       <div class="actions wide">
         <button id="run" type="submit">実行</button>

@@ -8,6 +8,7 @@ import argparse
 import json
 import sys
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -37,6 +38,16 @@ def judge(record, requests, web, api, local):
     return "PASS" if outcome == "success" and separated and all(u.startswith(api + "?") for u in api_calls) else "FAIL"
 
 
+def run_case(page, case):
+    """Run one case in the page and return its exported record."""
+    page.select_option("#test-case", case)
+    page.click("#run")
+    page.wait_for_selector("#abort:disabled", timeout=200_000)
+    with page.expect_download() as download:
+        page.click("#save")
+    return json.loads(Path(download.value.path()).read_text(encoding="utf-8"))["results"][-1]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("web", help="page origin, e.g. https://PROJECT_ID.web.app")
@@ -49,9 +60,9 @@ def main():
     if not local and not args.confirm_cloud:
         parser.error("this sends requests to a cloud environment; add --confirm-cloud once approved")
 
-    out_dir = ROOT / "evidence" / f"browser-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
+    out_dir = ROOT / "evidence" / f"browser-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:6]}"
     out_dir.mkdir(parents=True)
-    requests, console, verdicts = [], [], []
+    requests, console, records, verdicts = [], [], [], []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         page = browser.new_page(viewport={"width": 1280, "height": 900})
@@ -61,13 +72,8 @@ def main():
         print(f"page HTTP {response.status}, certificate issuer: {(response.security_details() or {}).get('issuer')}")
         page.fill("#api-url", args.api)
         for index, case in enumerate(args.cases):
-            page.select_option("#test-case", case)
-            page.click("#run")
-            page.wait_for_selector("#abort:disabled", timeout=200_000)
-            with page.expect_download() as download:
-                page.click("#save")
-            export = json.loads(Path(download.value.path()).read_text(encoding="utf-8"))
-            record = export["results"][-1]
+            record = run_case(page, case)
+            records.append(record)
             verdicts.append(judge(record, requests, args.web, args.api, local))
             print(
                 f"{case} {verdicts[-1]} {record['test_id']} {record['started_at']} outcome={record['outcome']} "
@@ -78,7 +84,7 @@ def main():
                 time.sleep(max(0, record["delay_seconds"] - record["elapsed_seconds"]) + args.interval)
         page.screenshot(path=out_dir / "page.png", full_page=True)
         browser.close()
-    for name, data in (("results", export), ("requests", requests), ("console", console)):
+    for name, data in (("results", {"results": records}), ("requests", requests), ("console", console)):
         (out_dir / f"{name}.json").write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Evidence: {out_dir}")
     return 1 if "FAIL" in verdicts else 0

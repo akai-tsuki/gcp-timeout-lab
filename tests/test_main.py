@@ -107,3 +107,16 @@ def test_unexpected_exception(client, monkeypatch, capsys):
     failed = logs(capsys)[-1]
     assert failed["event"] == "request_failed" and failed["severity"] == "ERROR"
     assert "RuntimeError" in failed["stack_trace"]
+
+
+def test_token_is_required_only_when_configured(client, monkeypatch, sleeps, capsys):
+    assert get(client).status_code == 200
+    monkeypatch.setenv("REQUIRED_TOKEN", "right-token")
+    sleeps.clear()
+    for headers in ({}, {"X-Lab-Token": ""}, {"X-Lab-Token": "wrong"}, {"X-Lab-Token": "right-token2"}):
+        response = get(client, "delay=70&id=x", headers=headers)
+        assert response.status_code == 401
+    assert sleeps == []
+    assert get(client, headers={"X-Lab-Token": "right-token"}).status_code == 200
+    output = capsys.readouterr().out
+    assert "unauthorized" in output and "token2" not in output
