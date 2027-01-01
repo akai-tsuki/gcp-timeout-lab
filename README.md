@@ -15,6 +15,7 @@
 | [設計レビュー](docs/design-review.md) | 実現性、注意点、判断が必要な点 |
 | [試験計画](docs/test-plan.md) / [クラウド結果](docs/test-results.md) | TC01〜TC12 |
 | [タイムアウトの判定方法](docs/timeout-detection.md) | Functionの処理が長いときの見分け方とログの検索条件 |
+| [タイムアウト値の設定場所](docs/timeout-settings.md) | クライアント、LB、Cloud Runの上限がどこで決まるか |
 | [結果の図](docs/images/timeout-timeline.svg) / [図と比較表](docs/visual-summary.html) | 実測のタイムライン。比較表はHTMLなので、ダウンロードしてブラウザで開く |
 | [ローカル検証](docs/local-validation.md) / [参照先](docs/references.md) | 実施結果と根拠 |
 
