@@ -32,6 +32,7 @@
 | TC10 | 自分が管理する許可外の回線から `curl -i "https://API_DOMAIN/timeout-test?delay=0&id=TC10-1"` | HTTP 403。LBログが `denied_by_security_policy` で、アプリログがない |
 | TC11 | `curl -i "FUNCTION_URI/timeout-test?delay=0&id=TC11-1"`（URIは `terraform output function_uri`） | 応答がFunctionのものではない（仕様上は404）。アプリログがない |
 | TC12 | DevToolsのNetworkを開いて画面を再読み込みし、TC12を実行 | 静的ファイルはHosting、APIはAPIドメイン。Hostingへの `/timeout-test` がない |
+| TC13（追加） | `curl -i --max-time 30 "https://API_DOMAIN/timeout-test?delay=70&id=TC13-1"` | curl exit 28。LBに `client_disconnected_before_any_response`、Cloud Runに504 |
 
 TC10は許可リストを変更して代用しない。許可外の回線がなければ未実施と記録する。
 
