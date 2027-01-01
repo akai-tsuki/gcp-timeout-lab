@@ -1,6 +1,6 @@
 # 結果: Firebase Hostingのrewrites経由でCloud Runを呼ぶ場合
 
-構成と試験の条件は [hosting-rewrites-plan.md](hosting-rewrites-plan.md) を参照。2027-01-01に実施した。
+構成と試験の条件は [hosting-rewrites-plan.md](hosting-rewrites-plan.md) を参照。2027-01-01に実施し、試験後に新しいFunctionとHostingサイトを削除した。
 
 ## 結論
 
