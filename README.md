@@ -7,7 +7,7 @@
    └──── HTTPS ─ Classic ALB ─ Backend Service + Cloud Armor ─ Serverless NEG ─ Cloud Functions（60秒）
 ```
 
-**状態:** ローカルのアプリと画面、Terraformの `validate`、モックテスト、TC01〜TC12はすべて合格（2027-01-01）。検証環境の削除は未実施。
+**状態:** ローカルのアプリと画面、Terraformの `validate`、モックテスト、TC01〜TC13は想定どおり（2027-01-01）。Hostingのrewrites経由の試験では、想定外の送り直しを確認した。検証環境は同日に削除済み。
 
 | 文書 | 内容 |
 |---|---|
