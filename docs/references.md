@@ -26,6 +26,10 @@
 | R20 | Functionsの上限値（HTTP関数は最大60分） | https://docs.cloud.google.com/functions/quotas |
 | R21 | HostingからCloud Runへの転送、必要なingress設定 | https://firebase.google.com/docs/hosting/cloud-run |
 | R22 | Hostingの転送の60秒の上限 | https://firebase.google.com/docs/hosting/serverless-overview |
+| R23 | LBのメトリクスの一覧と反映の遅れ（※） | https://docs.cloud.google.com/monitoring/api/metrics_gcp_i_o |
+| R24 | Cloud Runのメトリクスの一覧と反映の遅れ（※） | https://docs.cloud.google.com/monitoring/api/metrics_gcp_p_z |
+| R25 | ログベースの指標 | https://docs.cloud.google.com/logging/docs/logs-based-metrics |
+| R26 | HostingのログをCloud Loggingに送る機能 | https://firebase.google.com/docs/hosting/web-request-logs-and-metrics |
 
 R17とR18は、同じ内容の元ファイルをproviderのGitHubリポジトリで確認した。
 

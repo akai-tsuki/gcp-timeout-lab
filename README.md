@@ -11,6 +11,7 @@
 
 | 文書 | 内容 |
 |---|---|
+| **[最終レポート](docs/monitoring-report.md)** | **タイムアウトを検知するために、何を監視するか** |
 | [構成図](GCP_timeout_lab_architecture.html) / [依頼書](GCP_timeout_lab_request.md) | 構成と要件 |
 | [設計レビュー](docs/design-review.md) | 実現性、注意点、判断が必要な点 |
 | [試験計画](docs/test-plan.md) / [クラウド結果](docs/test-results.md) | TC01〜TC12 |
