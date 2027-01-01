@@ -4,6 +4,8 @@ Cloud Functions第2世代の実体はCloud Runなので、ログはCloud Runの�
 
 この検証での上限は、クライアントが30秒または90秒、Functionが60秒。それぞれの値がどこで設定されているかは [timeout-settings.md](timeout-settings.md) を参照。
 
+この文書はLB経由の場合を扱う。Firebase Hostingのrewrites経由では判定方法が異なるため、[hosting-rewrites-results.md](hosting-rewrites-results.md) を参照。
+
 ## 結論
 
 - **Functionのタイムアウト**は、Cloud Runのリクエストログに「504」「上限とほぼ同じ処理時間」「上限に達したというメッセージ」の3つがそろうことで判定する。

@@ -1,6 +1,6 @@
 # 構成案: Firebase Hostingのrewrites経由でCloud Runを呼ぶ場合のタイムアウト検証
 
-**状態: 実装とローカル確認まで完了。クラウドには未反映・未実測。** 試験の表の結果は、すべて期待値である。
+**状態: 2027-01-01に実施済み。** この文書の期待値と仮説は、実施前のまま残している。R05とR06は期待と異なった。実測は [hosting-rewrites-results.md](hosting-rewrites-results.md) を参照。
 
 ## 確かめたいこと
 
