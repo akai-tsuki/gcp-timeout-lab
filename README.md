@@ -9,21 +9,13 @@
 
 **状態:** ローカルのアプリと画面、Terraformの `validate`、モックテスト、TC01〜TC12はすべて合格（2027-01-01）。検証環境の削除は未実施。
 
-## 結果
-
-![3つの試験の実測タイムライン。クライアントの中断後や504の後も、Functionの処理は続いた](docs/images/timeout-timeline.svg)
-
-- **T1 クライアント**: 30秒で中断しても、サーバは最後まで処理し、Cloud Runのログには200が残る。
-- **T2 ロードバランサ**: `timeoutSec: 30` と表示されるが、Serverless NEGには適用されず、50秒の処理も成功する。
-- **T3 Function**: 60秒で504になるが、その後も処理は続く。ブラウザには504ではなく「通信エラー」と見える。
-
-ブラウザ、curl、各ログでの見え方の違いは `docs/visual-summary.html` にまとめた（ダウンロードしてブラウザで開く）。
-
 | 文書 | 内容 |
 |---|---|
 | [構成図](GCP_timeout_lab_architecture.html) / [依頼書](GCP_timeout_lab_request.md) | 構成と要件 |
 | [設計レビュー](docs/design-review.md) | 実現性、注意点、判断が必要な点 |
 | [試験計画](docs/test-plan.md) / [クラウド結果](docs/test-results.md) | TC01〜TC12 |
+| [タイムアウトの判定方法](docs/timeout-detection.md) | Functionの処理が長いときの見分け方とログの検索条件 |
+| [結果の図](docs/images/timeout-timeline.svg) / [図と比較表](docs/visual-summary.html) | 実測のタイムライン。比較表はHTMLなので、ダウンロードしてブラウザで開く |
 | [ローカル検証](docs/local-validation.md) / [参照先](docs/references.md) | 実施結果と根拠 |
 
 ## ローカルで動かす
