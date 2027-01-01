@@ -1,0 +1,40 @@
+# Local tools
+.tools/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+node_modules/
+
+# Terraform: state, plans and real settings must never be published
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Firebase
+.firebase/
+.firebaserc
+firebase-debug*.log
+
+# Credentials and local configuration
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+
+# Raw evidence (may contain IPs, domains, project IDs)
+evidence/*
+!evidence/README.md

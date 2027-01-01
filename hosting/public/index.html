@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GCP Timeout Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>GCP Timeout Lab</h1>
+    <p>ブラウザからAPIへ直接リクエストし、タイムアウトの挙動を記録します。</p>
+
+    <form id="test-form" novalidate>
+      <label class="wide">API URL
+        <input id="api-url" type="url" required placeholder="https://api.example.com/timeout-test" autocomplete="off" spellcheck="false">
+      </label>
+      <label>試験ケース
+        <select id="test-case">
+          <option value="">手動指定</option>
+          <option value="TC01" data-delay="0" data-limit="90">TC01 疎通</option>
+          <option value="TC02" data-delay="10" data-limit="90">TC02 正常系</option>
+          <option value="TC08" data-delay="70" data-limit="90">TC08 Functionタイムアウト</option>
+          <option value="TC09" data-delay="40" data-limit="30">TC09 ブラウザ中断</option>
+          <option value="TC10" data-delay="0" data-limit="90">TC10 許可外IP</option>
+          <option value="TC12" data-delay="0" data-limit="90">TC12 ホスト分離</option>
+        </select>
+      </label>
+      <label>サーバ待機時間（0〜120秒）
+        <input id="delay" type="number" min="0" max="120" step="1" value="0" required>
+      </label>
+      <label>クライアント待機上限（1〜180秒）
+        <input id="limit" type="number" min="1" max="180" step="1" value="90" required>
+      </label>
+      <div class="actions wide">
+        <button id="run" type="submit">実行</button>
+        <button id="abort" type="button" disabled>中止</button>
+        <output id="status" role="status">待機中</output>
+      </div>
+    </form>
+
+    <section aria-labelledby="history-title">
+      <div class="section-head">
+        <h2 id="history-title">結果履歴</h2>
+        <button id="save" type="button" disabled>JSONで保存</button>
+      </div>
+      <p class="note">履歴はこのページ内だけに保持され、再読み込みで消えます。保存したJSONにはAPIのURLが含まれるため、公開前にマスキングしてください。</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>試験ID</th><th>結果</th><th>HTTP</th><th>応答時間</th><th>待機 / 上限</th><th>開始（UTC）</th><th>終了（UTC）</th><th>詳細</th></tr>
+          </thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+      <p id="empty">まだ結果はありません。</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f8f9, #16191d);
+  --surface: light-dark(#fff, #1f2329);
+  --text: light-dark(#1d2329, #e6e9ec);
+  --muted: light-dark(#5a6570, #a3adb7);
+  --line: light-dark(#cfd5db, #3b434c);
+  --accent: light-dark(#1559b3, #8ab8f5);
+  --on-accent: light-dark(#fff, #10151b);
+  --ok: light-dark(#18703a, #7fd19b);
+  --bad: light-dark(#a8281e, #f2a098);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { margin: 0; font-size: 1.75rem; }
+h2 { margin: 0; font-size: 1.25rem; }
+form {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
+  margin: 24px 0 40px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+}
+label { display: grid; gap: 4px; font-size: .9rem; }
+.wide { grid-column: 1 / -1; }
+input, select, button { min-height: 42px; padding: 8px 12px; font: inherit; border-radius: 6px; border: 1px solid var(--line); }
+input, select { width: 100%; background: var(--bg); color: var(--text); }
+button { background: var(--surface); color: var(--text); cursor: pointer; white-space: nowrap; }
+button[type="submit"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.actions, .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.section-head { justify-content: space-between; }
+.note, #empty { color: var(--muted); font-size: .9rem; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th, td:not(:last-child) { white-space: nowrap; }
+td:last-child { min-width: 260px; overflow-wrap: anywhere; }
+.ok { color: var(--ok); font-weight: 600; }
+.bad { color: var(--bad); font-weight: 600; }

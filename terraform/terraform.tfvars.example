@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (ignored by Git) and replace every value.
+project_id        = "your-lab-project-id"
+region            = "asia-northeast1"
+allowed_ipv4_cidr = "203.0.113.10/32"
+
+# Optional. Own domain; defaults to timeout-api.endpoints.PROJECT_ID.cloud.goog
+# api_domain = "timeout-api.example.com"
+
+# Optional. Defaults to https://PROJECT_ID.web.app
+# hosting_origin = "https://your-site.web.app"

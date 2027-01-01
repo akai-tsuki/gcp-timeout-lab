@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GCP Timeout Lab｜システム構成・タイムアウト検証計画</title>
+<style>
+:root{--navy:#123854;--blue:#15679f;--line:#d4dfe7;--muted:#52697a;--t1:#225dd0;--t2:#b35f04;--t3:#09774d;--bg:#f4f7fa;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:#233442;background:var(--bg);font-family:"Noto Sans JP","Yu Gothic","Meiryo",system-ui,sans-serif;line-height:1.75;font-size:15px}
+main{max-width:1120px;margin:auto;padding:32px 28px 48px}
+header{padding:30px 34px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--blue);border-radius:10px;margin-bottom:18px}
+h1,h2,h3{line-height:1.38;color:var(--navy);margin:0}
+h1{font-size:clamp(25px,3vw,35px);letter-spacing:.01em}
+header p{margin:12px 0 0;color:var(--muted)}
+.meta{font-size:13px;color:var(--muted);margin-top:15px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;padding:13px 17px;background:white;border:1px solid var(--line);border-radius:8px;margin-bottom:20px;font-size:14px}
+a{color:#0e5f94;text-underline-offset:3px}nav a{font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+section{background:white;border:1px solid var(--line);border-radius:10px;padding:26px 30px;margin-bottom:20px;scroll-margin-top:16px}
+section h2{font-size:23px;border-bottom:2px solid #d6e5f1;padding-bottom:11px;margin-bottom:18px}
+section h3{font-size:17px;margin-top:20px;margin-bottom:8px}
+p{margin:8px 0 12px}ul,ol{padding-left:1.5em;margin:8px 0 12px}li{margin:4px 0}
+strong{color:#123854}
+.callout{padding:14px 18px;border-left:4px solid var(--blue);background:#eaf4fc;border-radius:0 6px 6px 0;margin:16px 0}
+.warning{border-color:#b35f04;background:#fff7e9}
+.small{font-size:13px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin:12px 0 16px;font-size:14px}
+th,td{border:1px solid var(--line);padding:9px 12px;vertical-align:top;text-align:left}
+th{background:#eaf1f7;color:var(--navy);font-weight:700}
+tr:nth-child(even) td{background:#f9fbfd}
+td code, p code, li code{background:#edf2f7;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere;font-family:Consolas,monospace;font-size:.9em}
+.table-scroll{overflow-x:auto}
+.table-scroll table{min-width:670px}
+figure{margin:15px 0}
+.architecture{border:1px solid #b7cad9;background:#f7fbfd;padding:20px;border-radius:9px;max-width:980px;margin:auto}
+.browser-node{max-width:720px;margin:auto;background:#e9f1ff;border:2px solid var(--t1);border-radius:9px;padding:15px 20px;text-align:center}
+.node-name{font-size:17px;color:var(--navy);font-weight:700;line-height:1.4}
+.node-detail{font-size:13px;color:#41576a;margin-top:4px}
+.paths{display:grid;grid-template-columns:minmax(0, .86fr) minmax(0, 1.35fr);gap:22px;align-items:start;margin-top:10px}
+.path{min-width:0}
+.path-label{font-size:13px;color:var(--navy);font-weight:700;text-align:center;padding:4px 5px}
+.lane{border:1px solid #c1d1de;border-radius:8px;padding:13px 15px;background:white}
+.lane-title{font-size:12px;font-weight:700;letter-spacing:.04em;color:#52738c;margin:0 0 10px}
+.node{border:1px solid #a6bdd0;border-radius:7px;padding:12px 15px;background:#edf5fa;text-align:center}
+.hosting-node{border-color:#d9b76d;background:#fff8e4}
+.function-node{border:2px solid var(--t3);background:#eaf8f0}
+.backend-node{border:2px solid var(--t2);background:#fff5e7}
+.arrow{text-align:center;line-height:1.18;font-weight:800;color:#4c7897;font-size:24px;padding:3px 0}
+.arrow-label{line-height:1.3;text-align:center;font-size:12px;color:#4c6274}
+.no-forward{padding:11px 13px;border:1px dashed #b89a61;border-radius:6px;margin:13px 0 0;color:#805614;background:#fff9ef;font-size:13px}
+.logging{border:1px dashed #a4b8c7;border-radius:6px;background:#f5f8fb;text-align:center;color:#405b70;padding:10px;font-size:13px;margin:10px 0 0}
+.target{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;color:#fff;padding:2px 8px;margin:1px 4px 3px 0;white-space:nowrap}
+.t1{background:var(--t1)}.t2{background:var(--t2)}.t3{background:var(--t3)}
+.target-detail{font-size:13px;font-weight:700;margin-top:5px;line-height:1.5}
+.target-detail.blue{color:#174ca6}.target-detail.orange{color:#8e4c00}.target-detail.green{color:#075b3d}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.card{border:1px solid var(--line);border-top:4px solid var(--t1);border-radius:7px;padding:15px;background:#fff}
+.card:nth-child(2){border-top-color:var(--t2)}.card:nth-child(3){border-top-color:var(--t3)}
+.card h3{margin:0 0 8px;font-size:16px}
+.card p{margin:4px 0 8px;font-size:14px}
+.timing{border:1px solid var(--line);border-radius:7px;padding:17px;margin-top:10px}
+.timeline-axis,.timeline-row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center}
+.timeline-axis{font-size:12px;color:var(--muted);margin-bottom:4px}
+.ticks{position:relative;height:23px}
+.tick{position:absolute;transform:translateX(-50%);white-space:nowrap;top:0}
+.tick:first-child{transform:none}.tick:last-child{transform:translateX(-100%)}
+.timeline-row{margin:9px 0}
+.case-label{font-size:13px;font-weight:650;line-height:1.4}
+.track{height:35px;position:relative;background:#e9eff3;border-radius:4px;display:flex;align-items:center}
+.track::before,.track::after{content:"";position:absolute;top:0;bottom:0;border-left:1px dashed #8799a6;z-index:1;pointer-events:none}
+.track::before{left:33.333%}.track::after{left:66.667%}
+.bar{display:flex;align-items:center;justify-content:flex-end;padding-right:7px;height:100%;font-size:12px;white-space:nowrap;color:white;border-radius:4px;min-width:0}
+.ok{background:#148354}.lb{background:#bd761d}.client{background:#225dd0}.server{background:#a33b24}.continued{background:repeating-linear-gradient(135deg,#d4dee6,#d4dee6 4px,#eef3f7 4px,#eef3f7 8px);height:100%;border:1px dashed #8e9ca7}
+pre{background:#142c40;color:#f0f5fa;padding:13px 16px;border-radius:7px;font-size:13px;line-height:1.55;overflow:auto;white-space:pre-wrap}
+footer{text-align:center;font-size:12px;color:#627788;padding:10px}
+@media(max-width:700px){main{padding:14px 10px 30px}header,section{padding:19px 16px}section h2{font-size:20px}.architecture{padding:12px}.paths{grid-template-columns:1fr;gap:13px}.cards{grid-template-columns:1fr}.timeline-axis,.timeline-row{grid-template-columns:87px minmax(0,1fr);gap:5px}.timing{padding:10px}.bar{font-size:11px;padding-right:3px}.node-name{font-size:16px}.table-scroll table{min-width:640px}}
+@media print{body{background:white}main{max-width:none;padding:0}header,section{border:0;padding:10px 0;margin:0 0 16px;border-radius:0}nav{display:none}section h2{break-after:avoid}figure,.cards,.timing,.callout,tr{break-inside:avoid}table{font-size:11px}.table-scroll{overflow:visible}.table-scroll table{min-width:0}a{color:inherit}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>GCP Timeout Lab<br>システム構成・タイムアウト検証計画</h1>
+<p>Firebase Hostingで検証画面を配信し、ブラウザからCloud Functions第2世代へAPI通信する構成で、タイムアウトの発生箇所を切り分ける。</p>
+<div class="meta">設計・検証計画｜記載の結果は仕様に基づく期待値</div>
+</header>
+<nav aria-label="目次"><a href="#architecture">1. システム構成</a><a href="#targets">2. タイムアウト検証箇所</a><a href="#cases">3. 試験パターン</a><a href="#logs">4. ログ・判定方法</a><a href="#build">5. 構築と実施手順</a><a href="#references">6. 前提・参照先</a></nav>
+<section id="architecture">
+<h2>1. システム構成</h2>
+<p><strong>Firebase Hostingは静的コンテンツ配信専用。</strong> HTML・CSS・JavaScriptはHostingから取得するが、APIリクエストはブラウザから別ドメインのClassic Application Load Balancerへ直接送る。</p>
+<figure aria-label="システム構成図。ブラウザからFirebase Hostingへの静的ファイル取得経路と、ロードバランサを経由するAPIリクエスト経路を分離。タイムアウト対象はブラウザ、Backend Service、Cloud Functions。">
+<div class="architecture">
+<div class="browser-node">
+<div class="node-name">Webブラウザ（検証端末）</div>
+<div class="node-detail">HTML / CSS / JavaScript・fetch()・AbortController</div>
+<div class="target-detail blue"><span class="target t1">T1</span> ブラウザ側待機上限：任意（例：30秒／90秒）</div>
+</div>
+<div class="paths">
+<div class="path">
+<div class="path-label">画面取得・静的ファイル配信</div>
+<div class="arrow" aria-hidden="true">↕</div><div class="arrow-label">HTTPS　Hosting用ドメイン</div>
+<div class="lane">
+<div class="lane-title">静的コンテンツ配信</div>
+<div class="node hosting-node"><div class="node-name">Firebase Hosting</div><div class="node-detail">index.html / style.css / app.js<br>https://PROJECT_ID.web.app</div></div>
+<div class="no-forward"><strong>API転送なし</strong><br>firebase.jsonのrewritesは設定しない。HostingはAPIリクエスト経路に含まれないため、今回はHostingの転送タイムアウトを検証しない。</div>
+</div>
+</div>
+<div class="path">
+<div class="path-label">APIリクエスト・レスポンス</div>
+<div class="arrow" aria-hidden="true">↕</div><div class="arrow-label">HTTPS　API専用ドメイン</div>
+<div class="lane">
+<div class="lane-title">Google Cloud｜API経路</div>
+<div class="node"><div class="node-name">Classic Application Load Balancer</div><div class="node-detail">Global IPv4 / Forwarding Rule :443<br>Target HTTPS Proxy / SSL証明書 / URL Map</div></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="node backend-node"><div class="node-name">Backend Service</div><div class="node-detail">gcp-timeout-lab-bks<br>Cloud Armor：検証端末のIPv4のみ許可</div><div class="target-detail orange"><span class="target t2">T2</span> 30秒を超えて応答できるか<br>Serverless NEGでは通常の30秒設定は適用外</div></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="node"><div class="node-name">Serverless NEG</div><div class="node-detail">gcp-timeout-lab-neg<br>cloud_run：Gen2の実体を参照</div></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="node function-node"><div class="node-name">Cloud Functions 第2世代</div><div class="node-detail">gcp-timeout-lab（asia-northeast1）<br>Python：delay=0〜120秒で待機</div><div class="target-detail green"><span class="target t3">T3</span> Functionのタイムアウト設定：60秒</div></div>
+<div class="logging">LBアクセスログ・Cloud Runリクエストログ・アプリログ<br>→ Cloud Logging（試験証跡）</div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="small">API：<code>https://&lt;APIドメイン&gt;/timeout-test?delay=40&amp;id=TEST_ID</code>。矢印は通信経路を示す。青 T1、橙 T2、緑 T3が今回のタイムアウト検証箇所。</figcaption>
+</figure>
+<h3>各コンポーネントの役割</h3>
+<div class="table-scroll"><table><thead><tr><th>コンポーネント</th><th>役割・検証環境の設定</th></tr></thead><tbody>
+<tr><td>Webブラウザ</td><td>API URL、サーバ待機時間、クライアント待機上限を指定。開始・終了時刻、HTTPステータス、経過時間、エラー、試験IDを記録。</td></tr>
+<tr><td>Firebase Hosting</td><td>静的ファイル配信のみ。APIへのrewritesなし。</td></tr>
+<tr><td>Classic Application Load Balancer</td><td>グローバルHTTPS API受付。URL Mapで単一のBackend Serviceに振り分ける。Terraformのload_balancing_schemeはEXTERNAL。</td></tr>
+<tr><td>Backend Service / Cloud Armor</td><td>Serverless NEGに接続。CDN無効・アクセスログ100%・許可IPv4 /32以外は403。</td></tr>
+<tr><td>Serverless NEG</td><td>Cloud Functions第2世代の実体であるCloud Runサービスへの接続。</td></tr>
+<tr><td>Cloud Functions 第2世代</td><td>任意の秒数だけsleepしてJSON応答を返す。timeout=60秒、最大インスタンス1、同時処理1。</td></tr>
+<tr><td>Cloud Logging</td><td>各層のHTTP結果・時間・アプリ開始/完了ログを保存し、原因を切り分ける。</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="targets">
+<h2>2. どこのタイムアウトを検証するのか</h2>
+<div class="cards">
+<div class="card"><h3><span class="target t1">T1</span> クライアント側</h3><p><strong>設定：</strong>ブラウザ1〜180秒。例：30秒。</p><p><strong>検証：</strong>サーバ処理40秒、待機上限30秒でブラウザが通信を中断するか。</p><p><strong>観測：</strong>AbortController、curl exit 28、実測時間、処理完了ログ。</p></div>
+<div class="card"><h3><span class="target t2">T2</span> LB / Backend Service</h3><p><strong>設定：</strong>通常の30秒を明示指定しない。</p><p><strong>検証：</strong>31秒・50秒の応答が成功するか。30秒で切断されないことを確認。</p><p><strong>観測：</strong>HTTP 200、LBログのlatency/statusDetails。</p></div>
+<div class="card"><h3><span class="target t3">T3</span> Cloud Functions</h3><p><strong>設定：</strong>Function timeout=60秒。</p><p><strong>検証：</strong>サーバ処理70秒、待機上限90秒で約60秒に応答が打ち切られるか。</p><p><strong>観測：</strong>HTTP 504の想定、Cloud Runリクエストログ、アプリログ。</p></div>
+</div>
+<div class="callout warning"><strong>重要：</strong>Serverless NEGを使用する場合、通常のBackend ServiceのtimeoutSec（30秒）は適用されず、LB側の仕様上のタイムアウトは60分固定。本検証では30秒超の正常応答を確認するが、Functionが60秒で制限されるため、LBの60分上限そのものは実測しない。</div>
+<h3>期待するタイムアウト発生のタイミング</h3>
+<figure class="timing" aria-label="期待結果の時間比較。40秒処理は正常応答、70秒処理は約60秒でファンクション側タイムアウト、40秒処理でクライアント上限30秒なら30秒で中断。">
+<div class="timeline-axis"><span>処理時間</span><div class="ticks"><span class="tick" style="left:0%">0秒</span><span class="tick" style="left:33.333%">30秒</span><span class="tick" style="left:66.667%">60秒</span><span class="tick" style="left:100%">90秒</span></div></div>
+<div class="timeline-row"><div class="case-label">T2：40秒処理<br>上限90秒</div><div class="track"><div class="bar ok" style="width:44.444%">200</div></div></div>
+<div class="timeline-row"><div class="case-label">T3：70秒処理<br>上限90秒</div><div class="track"><div class="bar server" style="width:66.667%">504想定</div><div class="continued" style="width:11.111%" title="サーバ内部処理が継続する可能性"></div></div></div>
+<div class="timeline-row"><div class="case-label">T1：40秒処理<br>上限30秒</div><div class="track"><div class="bar client" style="width:33.333%">中断</div><div class="continued" style="width:11.111%" title="サーバ内部処理が継続する可能性"></div></div></div>
+<figcaption class="small">仕様に基づく期待値（実測前）。斜線部分は応答打ち切り後も処理が継続する可能性。起動時間・ネットワーク遅延などによる誤差は考慮していない。</figcaption>
+</figure>
+</section>
+
+<section id="cases">
+<h2>3. 試験パターンと期待結果</h2>
+<p>Functionの待機時間とクライアントの待機上限を変え、同一のAPI経路で各層の振る舞いを確認する。最初に疎通・CORS・ログを確認し、試験は直列に実施する。</p>
+<div class="table-scroll"><table><thead><tr><th>試験ID</th><th>検証箇所</th><th>Function待機</th><th>クライアント上限</th><th>期待する結果</th></tr></thead><tbody>
+<tr><td>TC01〜02</td><td>疎通・正常系</td><td>0 / 10秒</td><td>90秒</td><td>HTTP 200</td></tr>
+<tr><td>TC03</td><td><span class="target t2">T2</span></td><td>29秒</td><td>90秒</td><td>HTTP 200</td></tr>
+<tr><td>TC04〜05</td><td><span class="target t2">T2</span></td><td>31 / 50秒</td><td>90秒</td><td>30秒を超えてHTTP 200</td></tr>
+<tr><td>TC06</td><td><span class="target t3">T3</span> curl</td><td>70秒</td><td>90秒</td><td>約60秒でHTTP 504の想定</td></tr>
+<tr><td>TC07</td><td><span class="target t1">T1</span> curl</td><td>40秒</td><td>30秒</td><td>curl exit 28（クライアント側タイムアウト）</td></tr>
+<tr><td>TC08</td><td><span class="target t3">T3</span> ブラウザ</td><td>70秒</td><td>90秒</td><td>504、またはHTTP不明の通信エラー</td></tr>
+<tr><td>TC09</td><td><span class="target t1">T1</span> ブラウザ</td><td>40秒</td><td>30秒</td><td>AbortControllerによる中断</td></tr>
+</tbody></table></div>
+<h3>構成・アクセス制御の確認</h3>
+<div class="table-scroll"><table><thead><tr><th>試験ID</th><th>確認内容</th><th>期待結果</th></tr></thead><tbody>
+<tr><td>TC10</td><td>管理下の許可外ネットワークからAPI呼び出し</td><td>Cloud Armorにより403</td></tr>
+<tr><td>TC11</td><td>外部からFunctionのURIを直接呼び出し</td><td>Ingress制限によりアクセス不可</td></tr>
+<tr><td>TC12</td><td>ブラウザDevTools Networkを確認</td><td>画面取得とAPIのホストが異なる。Hosting経由のAPI転送なし。</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>注意：</strong>タイムアウトエラーのレスポンスにCORSヘッダが付かない場合、ブラウザだけではHTTPステータスが読み取れない。curlの結果とCloud Loggingを照合して判断する。</div>
+</section>
+
+<section id="logs">
+<h2>4. ログと結果の判定方法</h2>
+<p>HTTPステータスだけで原因を確定しない。URLに付与した試験IDとUTC時刻で、クライアント・LB・Functionの記録を関連付ける。</p>
+<div class="table-scroll"><table><thead><tr><th>確認対象</th><th>証跡</th></tr></thead><tbody>
+<tr><td>ブラウザ / curl</td><td>試験ID、開始・終了時刻、実測秒数、HTTPステータス、通信エラー、レスポンス。curlはJSON/CSV、ヘッダ・本文を保存。</td></tr>
+<tr><td>LBアクセスログ</td><td>httpRequest.status / latency / requestUrl、jsonPayload.statusDetails</td></tr>
+<tr><td>Cloud Runリクエストログ</td><td>httpRequest.status / latency / requestUrl</td></tr>
+<tr><td>アプリログ</td><td>request_started / request_completed。試験IDと経過時間。</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>代表的な観測結果</th><th>判定の考え方</th></tr></thead><tbody>
+<tr><td>31秒・50秒処理でHTTP 200</td><td>T2：通常の30秒が制限ではないことを支持する。</td></tr>
+<tr><td>curlが約60秒で504、Runログも504</td><td>T3：Function側のタイムアウトの有力な証跡。実際の処理ログと照合。</td></tr>
+<tr><td>30秒でブラウザ中断、アプリ完了ログあり</td><td>T1：クライアントが応答待ちを打ち切った後もサーバ処理が続いた可能性。</td></tr>
+<tr><td>ブラウザのみ通信エラー</td><td>CORS / TLS / ネットワークも候補。curlと各ログで切り分ける。</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="build">
+<h2>5. 構築・実施の流れ</h2>
+<ol>
+<li><strong>ローカル確認：</strong>Python APIとWeb画面を起動し、入力チェック・正常応答・ブラウザ中断の動作を確認する。ローカルAPIはGCPのタイムアウトを再現しない。</li>
+<li><strong>GCP構築：</strong>検証専用プロジェクト、DNSを編集できるAPI用ドメイン、許可IPv4 /32を準備。Terraform validate / planをレビューした後、承認して適用する。</li>
+<li><strong>Firebase Hosting：</strong>Firebase CLIで静的配信のみをデプロイ。CORSとTLS、アクセス制御を確認する。</li>
+<li><strong>実測：</strong>curlスクリプトとWeb画面で試験し、Cloud Loggingの証跡を収集。結果を分析し、期待値との差分と原因を記録する。</li>
+<li><strong>片付け：</strong>Hostingの停止、Terraform destroy、DNS削除、管理外の残存リソース確認。</li>
+</ol>
+<h3>検証用ファイルの構成（案）</h3>
+<div class="table-scroll"><table><thead><tr><th>ファイル</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>README.md</code></td><td>詳細な構築・実施・削除手順</td></tr>
+<tr><td><code>app/main.py</code></td><td>Cloud Functionsの待機処理</td></tr>
+<tr><td><code>hosting/public/</code></td><td>検証用Web画面</td></tr>
+<tr><td><code>terraform/</code></td><td>GCPの構築コード</td></tr>
+<tr><td><code>scripts/test_timeout.py</code></td><td>curlによる試験（TC01〜TC07）</td></tr>
+<tr><td><code>docs/test-plan.md / test-results.md</code></td><td>全試験項目と実測結果の記録</td></tr>
+<tr><td><code>evidence/</code></td><td>実測ログ、CSV、JSONの保管</td></tr>
+</tbody></table></div>
+<div class="callout warning"><strong>実施状況：</strong>この文書は検証計画であり、実測結果を示すものではない。ローカル試験、Terraform validate/plan、クラウドデプロイ、GCP実測の結果は実施後に記録する。</div>
+</section>
+
+<section id="references">
+<h2>6. 前提・検証対象外・公式参照先</h2>
+<ul>
+<li>Firebase Hostingのバックエンド転送、API Gateway、外部認証サービス、外部API、外部監視基盤との連携は今回の対象外。</li>
+<li>Firebase Hostingは静的配信専用とし、Serverless NEGはCloud Functions第2世代の実体であるCloud Runサービスを参照する。</li>
+<li>検証画面は静的公開コンテンツ。APIはCloud Armorで許可端末に限定し、Functionの外部直接アクセスをingressで制限する。CORSは認証・アクセス制御の代わりではない。</li>
+<li>LB、IP、Cloud Armor、Functions、ログなどの料金が発生し得るため、課金を確認し検証後に削除する。</li>
+<li>独立した検証専用環境を利用する。公開するファイルには認証情報・実際のプロジェクトID・ドメイン・IP・未加工のログなどを含めない。</li>
+</ul>
+<h3>Google Cloud / Firebase公式仕様</h3>
+<ul>
+<li><a href="https://docs.cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts">Serverless NEGの概要・制限（タイムアウト60分）</a></li>
+<li><a href="https://docs.cloud.google.com/load-balancing/docs/https/request-distribution">外部Application Load Balancerのタイムアウトとリトライ</a></li>
+<li><a href="https://docs.cloud.google.com/run/docs/configuring/request-timeout">Cloud Runリクエストタイムアウト</a></li>
+<li><a href="https://firebase.google.com/docs/hosting/full-config">Firebase Hostingの設定（rewrites）</a></li>
+<li><a href="https://docs.cloud.google.com/armor/docs/integrating-cloud-armor">Cloud ArmorとServerless NEGの統合</a></li>
+</ul>
+<p class="small">実装時に公式仕様・利用するバージョンを確認し、根拠を <code>docs/references.md</code> に記録する。</p>
+</section>
+<footer>GCP Timeout Lab ｜ 構成・検証計画</footer>
+</main>
+</body>
+</html>
