@@ -24,6 +24,8 @@
 | R18 | Terraform: Backend Service | https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_backend_service |
 | R19 | `cloud.goog` のDNS設定 | https://docs.cloud.google.com/endpoints/docs/openapi/cloud-goog-dns-configure |
 | R20 | Functionsの上限値（HTTP関数は最大60分） | https://docs.cloud.google.com/functions/quotas |
+| R21 | HostingからCloud Runへの転送、必要なingress設定 | https://firebase.google.com/docs/hosting/cloud-run |
+| R22 | Hostingの転送の60秒の上限 | https://firebase.google.com/docs/hosting/serverless-overview |
 
 R17とR18は、同じ内容の元ファイルをproviderのGitHubリポジトリで確認した。
 
